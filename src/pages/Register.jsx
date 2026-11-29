@@ -5,54 +5,54 @@ import AuthForm from '../components/organisms/AuthForm';
 
 function Register() {
   const navigate = useNavigate();
-  const [usuario, setUsuario] = useState('');
+  const [nombre, setNombre] = useState('');
+  const [correo, setCorreo] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const nombreUsuario = usuario.trim();
-
-    if (!nombreUsuario || !password.trim()) {
+    if (!nombre.trim() || !correo.trim() || !password.trim()) {
       alert('Completa todos los campos');
       return;
     }
 
-    let usuarios;
-
     try {
-      const datos = JSON.parse(localStorage.getItem('usuarios'));
-      usuarios = Array.isArray(datos) ? datos : [];
-    } catch {
-      usuarios = [];
-    }
-
-    const existeUsuario = nombreUsuario.toLowerCase() === 'admin' ||
-      usuarios.some((item) => {
-        const nombreGuardado = item?.username ?? item?.usuario;
-        return typeof nombreGuardado === 'string' &&
-          nombreGuardado.toLowerCase() === nombreUsuario.toLowerCase();
+      const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/usuarios`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          nombre: nombre.trim(),
+          correo: correo.trim(),
+          clave: password
+        })
       });
 
-    if (existeUsuario) {
-      alert('El nombre de usuario ya existe');
-      return;
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        alert(datos.mensaje || 'No se pudo registrar el usuario');
+        return;
+      }
+
+      alert('Usuario registrado correctamente');
+      navigate('/login');
+    } catch (error) {
+      alert('No se pudo conectar con el servidor');
     }
-
-    usuarios.push({ username: nombreUsuario, password });
-    localStorage.setItem('usuarios', JSON.stringify(usuarios));
-
-    alert('Usuario registrado correctamente');
-    navigate('/login');
   };
 
   return (
     <Container className="my-5 scp-page">
       <h1>Registrarse</h1>
       <AuthForm
-        usuario={usuario}
+        nombre={nombre}
+        correo={correo}
         password={password}
-        setUsuario={setUsuario}
+        setNombre={setNombre}
+        setCorreo={setCorreo}
         setPassword={setPassword}
         handleSubmit={handleSubmit}
         volver={() => navigate('/')}
