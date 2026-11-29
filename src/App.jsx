@@ -8,10 +8,13 @@ import AboutUs from './pages/AboutUs';
 import NotFound from './pages/NotFound';
 import Navbar from './components/organisms/Navbar';
 import Footer from './components/organisms/Footer';
+import ProtectedRoute from './components/routes/ProtectedRoute';
 
 function App() {
   const location = useLocation();
-  const usuarioAutenticado = !!sessionStorage.getItem('usuario');
+  const usuarioAutenticado =
+    !!sessionStorage.getItem('usuario') &&
+    ['usuario', 'admin'].includes(sessionStorage.getItem('rol'));
 
   const mostrarNavbar =
     usuarioAutenticado &&
@@ -26,9 +29,34 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
-          <Route path="/about-us" element={<AboutUs />} />
-          <Route path="/products" element={<Products />} />
-          <Route path="/products/:id" element={<ProductDetail />} />
+
+          <Route
+            path="/about-us"
+            element={
+              <ProtectedRoute>
+                <AboutUs />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/products"
+            element={
+              <ProtectedRoute>
+                <Products />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/products/:id"
+            element={
+              <ProtectedRoute>
+                <ProductDetail />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
