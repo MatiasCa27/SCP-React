@@ -7,8 +7,10 @@ function NavBar() {
   const navigate = useNavigate();
 
   const cerrarSesion = () => {
+    sessionStorage.removeItem('token');
     sessionStorage.removeItem('usuario');
     sessionStorage.removeItem('rol');
+    sessionStorage.removeItem('usuarioId');
     navigate('/');
   };
 
@@ -21,7 +23,9 @@ function NavBar() {
           <Nav className="me-auto">
             <Nav.Link as={Link} to="/products">Productos</Nav.Link>
           </Nav>
-          <Button variant="outline-light" onClick={cerrarSesion}>Cerrar sesión</Button>
+          <Button variant="outline-light" onClick={cerrarSesion}>
+            Cerrar sesión
+          </Button>
         </Navbar.Collapse>
       </Container>
     </Navbar>

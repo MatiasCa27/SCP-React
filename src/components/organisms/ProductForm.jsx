@@ -1,14 +1,40 @@
-import { Form } from 'react-bootstrap';
+import { useEffect, useState } from 'react';
+import { Form, Image } from 'react-bootstrap';
 import FormField from '../molecules/FormField';
 import Button from '../atoms/Button';
 import '../../styles/organisms/ProductForm.css';
 
 function ProductForm({ product, setProduct, handleSubmit, submitting = false }) {
+  const [vistaPrevia, setVistaPrevia] = useState(product.image || '');
+
+  useEffect(() => {
+    setVistaPrevia(product.image || '');
+  }, [product.image]);
+
   const handleChange = (e) => {
     setProduct({
       ...product,
       [e.target.name]: e.target.value
     });
+  };
+
+  const handleImagen = (e) => {
+    const archivo = e.target.files[0];
+
+    if (!archivo) return;
+
+    if (!archivo.type.startsWith('image/')) {
+      alert('Selecciona un archivo de imagen válido');
+      e.target.value = '';
+      return;
+    }
+
+    setProduct({
+      ...product,
+      imageFile: archivo
+    });
+
+    setVistaPrevia(URL.createObjectURL(archivo));
   };
 
   return (
@@ -57,6 +83,27 @@ function ProductForm({ product, setProduct, handleSubmit, submitting = false }) 
         onChange={handleChange}
         required
       />
+
+      <Form.Group className="mb-3">
+        <Form.Label>Imagen del SCP</Form.Label>
+        <Form.Control
+          type="file"
+          accept="image/*"
+          onChange={handleImagen}
+        />
+      </Form.Group>
+
+      {vistaPrevia && (
+        <div className="mb-3">
+          <p>Vista previa:</p>
+          <Image
+            src={vistaPrevia}
+            alt="Vista previa del SCP"
+            thumbnail
+            style={{ maxWidth: '200px', maxHeight: '200px', objectFit: 'contain' }}
+          />
+        </div>
+      )}
 
       <Button type="submit" disabled={submitting}>
         {submitting ? 'Guardando...' : 'Guardar SCP'}

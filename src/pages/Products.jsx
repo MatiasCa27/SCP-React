@@ -6,9 +6,11 @@ import ProductForm from '../components/organisms/ProductForm';
 import {
   actualizarProducto,
   actualizarStock,
+  comprarProducto,
   crearProducto,
   eliminarProducto as eliminarProductoApi,
-  obtenerProductos
+  obtenerProductos,
+  subirImagen
 } from '../utils/productUtils';
 import '../styles/organisms/ProductModal.css';
 
@@ -17,7 +19,9 @@ const PRODUCTO_VACIO = {
   description: '',
   category: '',
   price: '',
-  stock: ''
+  stock: '',
+  image: '',
+  imageFile: null
 };
 
 function mensajeDeError(error) {
@@ -83,17 +87,35 @@ function Products() {
     setError('');
 
     try {
+      let imagenUrl = nuevoProducto.image || '';
+
+      if (nuevoProducto.imageFile) {
+        imagenUrl = await subirImagen(nuevoProducto.imageFile);
+      }
+
+      const productoParaGuardar = {
+        ...nuevoProducto,
+        image: imagenUrl
+      };
+
       if (productoEditando !== null) {
-        const productoActualizado = await actualizarProducto(productoEditando, nuevoProducto);
+        const productoActualizado = await actualizarProducto(
+          productoEditando,
+          productoParaGuardar
+        );
+
         setListaProductos((productos) =>
           productos.map((product) =>
             product.id === productoEditando ? productoActualizado : product
           )
         );
+
         alert('SCP actualizado correctamente');
       } else {
-        const productoCreado = await crearProducto(nuevoProducto);
+        const productoCreado = await crearProducto(productoParaGuardar);
+
         setListaProductos((productos) => [...productos, productoCreado]);
+
         alert('SCP agregado correctamente');
       }
 
@@ -109,8 +131,10 @@ function Products() {
     if (rol !== 'admin') return;
 
     setError('');
+
     try {
       const productoActualizado = await actualizarStock(id, cantidad);
+
       setListaProductos((productos) =>
         productos.map((product) => product.id === id ? productoActualizado : product)
       );
@@ -119,18 +143,23 @@ function Products() {
     }
   };
 
-  const comprarProducto = async (id) => {
+  const handleComprarProducto = async (id) => {
     if (rol !== 'usuario' || !sessionStorage.getItem('usuario')) return;
 
     const producto = listaProductos.find((item) => item.id === id);
     if (!producto || producto.stock <= 0) return;
 
     setError('');
+
     try {
-      const productoActualizado = await actualizarStock(id, -1);
+      const productoActualizado = await comprarProducto(id);
+
       setListaProductos((productos) =>
-        productos.map((item) => item.id === id ? productoActualizado : item)
+        productos.map((item) =>
+          item.id === id ? productoActualizado : item
+        )
       );
+
       alert('Producto comprado exitosamente');
     } catch (requestError) {
       setError(`No se pudo completar la compra: ${mensajeDeError(requestError)}`);
@@ -142,9 +171,12 @@ function Products() {
     if (!window.confirm('¿Estás seguro de eliminar este SCP?')) return;
 
     setError('');
+
     try {
       await eliminarProductoApi(id);
+
       setListaProductos((productos) => productos.filter((product) => product.id !== id));
+
       if (productoEditando === id) cerrarFormulario();
     } catch (requestError) {
       setError(`No se pudo eliminar el SCP: ${mensajeDeError(requestError)}`);
@@ -159,8 +191,11 @@ function Products() {
       description: product.description,
       category: product.category,
       price: product.price,
-      stock: product.stock
+      stock: product.stock,
+      image: product.image,
+      imageFile: null
     });
+
     setProductoEditando(product.id);
     setMostrarFormulario(true);
   };
@@ -194,9 +229,10 @@ function Products() {
               cambiarStock={cambiarStock}
               eliminarProducto={eliminarProducto}
               editarProducto={editarProducto}
-              comprarProducto={comprarProducto}
+              comprarProducto={handleComprarProducto}
             />
           ))}
+
           {listaProductos.length === 0 && !error && <p>No hay SCP para mostrar.</p>}
         </Row>
       )}
@@ -213,6 +249,7 @@ function Products() {
             {productoEditando !== null ? 'Editar SCP' : 'Agregar SCP'}
           </Modal.Title>
         </Modal.Header>
+
         <Modal.Body>
           <ProductForm
             product={nuevoProducto}

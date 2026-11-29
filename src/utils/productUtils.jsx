@@ -18,12 +18,20 @@ function mapearScp(scp) {
     category: scp.categoria,
     price: scp.precio,
     stock: scp.stock,
-    image: numeroScp ? `/images/scp-${numeroScp}.webp` : '/images/logo.webp'
+    image: scp.imagen || (numeroScp ? `/images/scp-${numeroScp}.webp` : '/images/logo.webp')
   };
 }
 
 async function request(path, options = {}) {
-  const response = await fetch(`${API_URL}/api/v1/scps${path}`, options);
+  const token = sessionStorage.getItem('token');
+
+  const response = await fetch(`${API_URL}/api/v1/scps${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token && { Authorization: `Bearer ${token}` })
+    }
+  });
 
   if (!response.ok) {
     const detail = await response.text();
@@ -44,8 +52,35 @@ function payloadDeProducto(product) {
     descripcion: product.description.trim(),
     categoria: product.category.trim(),
     precio: Number(product.price),
-    stock: Number(product.stock)
+    stock: Number(product.stock),
+    imagen: product.image || null
   };
+}
+
+export async function subirImagen(archivo) {
+  const token = sessionStorage.getItem('token');
+  const formulario = new FormData();
+
+  formulario.append('imagen', archivo);
+
+  const response = await fetch(`${API_URL}/api/v1/scps/imagenes`, {
+    method: 'POST',
+    headers: {
+      ...(token && { Authorization: `Bearer ${token}` })
+    },
+    body: formulario
+  });
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new ApiError(
+      detail || `No se pudo subir la imagen. HTTP ${response.status}`,
+      response.status
+    );
+  }
+
+  const datos = await response.json();
+  return datos.url;
 }
 
 export async function obtenerProductos() {
@@ -81,6 +116,13 @@ export async function actualizarStock(id, cantidad) {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ cantidad })
+  });
+  return mapearScp(scp);
+}
+
+export async function comprarProducto(id) {
+  const scp = await request(`/${encodeURIComponent(id)}/comprar`, {
+    method: 'POST'
   });
   return mapearScp(scp);
 }

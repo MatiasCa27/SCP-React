@@ -1,10 +1,11 @@
-import { Navigate } from 'react-router-dom';
+  import { Navigate } from 'react-router-dom';
 
 function ProtectedRoute({ children, roles }) {
   const usuario = sessionStorage.getItem('usuario');
   const rol = sessionStorage.getItem('rol');
+  const token = sessionStorage.getItem('token');
 
-  if (!usuario || !['usuario', 'admin'].includes(rol)) {
+  if (!usuario || !token || !['usuario', 'admin'].includes(rol)) {
     return <Navigate to="/login" replace />;
   }
 

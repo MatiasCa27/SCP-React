@@ -11,13 +11,6 @@ function Login() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (usuario === 'admin' && password === 'admin123') {
-      sessionStorage.setItem('usuario', usuario);
-      sessionStorage.setItem('rol', 'admin');
-      navigate('/products');
-      return;
-    }
-
     if (!usuario.trim() || !password.trim()) {
       alert('Completa todos los campos');
       return;
@@ -42,6 +35,7 @@ function Login() {
         return;
       }
 
+      sessionStorage.setItem('token', datos.token);
       sessionStorage.setItem('usuario', datos.nombre);
       sessionStorage.setItem('rol', datos.rol);
       sessionStorage.setItem('usuarioId', datos.id);
