@@ -30,7 +30,7 @@ function Login() {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          correo: usuario.trim(),
+          usuario: usuario.trim(),
           clave: password
         })
       });
@@ -38,7 +38,7 @@ function Login() {
       const datos = await respuesta.json();
 
       if (!respuesta.ok) {
-        alert(datos.mensaje || 'Correo o contraseña incorrectos');
+        alert(datos.mensaje || 'Usuario o contraseña incorrectos');
         return;
       }
 
