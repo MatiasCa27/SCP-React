@@ -8,7 +8,7 @@ function Login() {
   const [usuario, setUsuario] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (usuario === 'admin' && password === 'admin123') {
@@ -18,26 +18,37 @@ function Login() {
       return;
     }
 
-    let usuarios;
-
-    try {
-      const datos = JSON.parse(localStorage.getItem('usuarios'));
-      usuarios = Array.isArray(datos) ? datos : [];
-    } catch {
-      usuarios = [];
+    if (!usuario.trim() || !password.trim()) {
+      alert('Completa todos los campos');
+      return;
     }
 
-    const usuarioEncontrado = usuarios.find((item) => {
-      const nombreGuardado = item?.username ?? item?.usuario;
-      return nombreGuardado === usuario && item?.password === password;
-    });
+    try {
+      const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/usuarios/login`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          correo: usuario.trim(),
+          clave: password
+        })
+      });
 
-    if (usuarioEncontrado) {
-      sessionStorage.setItem('usuario', usuario);
-      sessionStorage.setItem('rol', 'usuario');
+      const datos = await respuesta.json();
+
+      if (!respuesta.ok) {
+        alert(datos.mensaje || 'Correo o contraseña incorrectos');
+        return;
+      }
+
+      sessionStorage.setItem('usuario', datos.nombre);
+      sessionStorage.setItem('rol', datos.rol);
+      sessionStorage.setItem('usuarioId', datos.id);
+
       navigate('/products');
-    } else {
-      alert('Usuario o contraseña incorrectos');
+    } catch (error) {
+      alert('No se pudo conectar con el servidor');
     }
   };
 
