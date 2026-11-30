@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Container, Form, Modal, Row } from 'react-bootstrap';
+import { Alert, Container, Modal, Row } from 'react-bootstrap';
 import ProductCard from '../components/organisms/ProductCard';
 import Button from '../components/atoms/Button';
 import ProductForm from '../components/organisms/ProductForm';
@@ -31,10 +31,6 @@ function mensajeDeError(error) {
   return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
 }
 
-function claveCategoria(categoria) {
-  return (categoria || '').trim().toLowerCase();
-}
-
 function Products() {
   const [listaProductos, setListaProductos] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -42,28 +38,11 @@ function Products() {
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
   const [sitios, setSitios] = useState([]);
-  const [categoriaFiltro, setCategoriaFiltro] = useState('');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [productoEditando, setProductoEditando] = useState(null);
   const [nuevoProducto, setNuevoProducto] = useState({ ...PRODUCTO_VACIO });
 
   const rol = sessionStorage.getItem('rol');
-
-  const categorias = Array.from(
-    new Map(
-      listaProductos
-        .filter((product) => claveCategoria(product.category))
-        .map((product) => [claveCategoria(product.category), product.category.trim()])
-    ).entries()
-  ).sort((a, b) => a[1].localeCompare(b[1]));
-
-  const filtroActivo = categorias.some(([clave]) => clave === categoriaFiltro)
-    ? categoriaFiltro
-    : '';
-
-  const productosFiltrados = filtroActivo
-    ? listaProductos.filter((product) => claveCategoria(product.category) === filtroActivo)
-    : listaProductos;
 
   useEffect(() => {
     let activo = true;
@@ -275,30 +254,11 @@ function Products() {
         <Button onClick={agregarProducto}>+ Agregar SCP</Button>
       )}
 
-      {!cargando && categorias.length > 0 && (
-        <Form.Group className="my-3" style={{ maxWidth: '20rem' }}>
-          <Form.Label htmlFor="filtro-categoria">Categoría</Form.Label>
-          <Form.Select
-            id="filtro-categoria"
-            aria-label="Filtrar por categoría"
-            value={filtroActivo}
-            onChange={(e) => setCategoriaFiltro(e.target.value)}
-          >
-            <option value="">Todas las categorías</option>
-            {categorias.map(([clave, etiqueta]) => (
-              <option key={clave} value={clave}>
-                {etiqueta}
-              </option>
-            ))}
-          </Form.Select>
-        </Form.Group>
-      )}
-
       {cargando ? (
         <p role="status">Cargando SCP...</p>
       ) : (
         <Row>
-          {productosFiltrados.map((product) => (
+          {listaProductos.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
