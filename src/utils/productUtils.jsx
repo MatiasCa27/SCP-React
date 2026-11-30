@@ -18,6 +18,7 @@ function mapearScp(scp) {
     category: scp.categoria,
     price: scp.precio,
     stock: scp.stock,
+    siteId: scp.sitioId ?? null,
     image: scp.imagen || (numeroScp ? `/images/scp-${numeroScp}.webp` : '/images/logo.webp')
   };
 }
@@ -46,14 +47,43 @@ async function request(path, options = {}) {
   return response.json();
 }
 
+async function requestSitios(path = '', options = {}) {
+  const token = sessionStorage.getItem('token');
+
+  const response = await fetch(`${API_URL}/api/v1/sitios-contencion${path}`, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token && { Authorization: `Bearer ${token}` })
+    }
+  });
+
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new ApiError(
+      detail || `La API respondió con HTTP ${response.status}`,
+      response.status
+    );
+  }
+
+  if (response.status === 204) return null;
+
+  return response.json();
+}
+
 function payloadDeProducto(product) {
+  const sitioId = product.siteId;
+
   return {
     nombre: product.name.trim(),
     descripcion: product.description.trim(),
     categoria: product.category.trim(),
     precio: Number(product.price),
     stock: Number(product.stock),
-    imagen: product.image || null
+    imagen: product.image || null,
+    ...(sitioId !== '' && sitioId !== null && sitioId !== undefined
+      ? { sitio: { id: Number(sitioId) } }
+      : {})
   };
 }
 
@@ -138,4 +168,8 @@ export async function comprarProducto(id, cantidad = 1) {
 
 export async function eliminarProducto(id) {
   await request(`/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function obtenerSitios() {
+  return requestSitios();
 }
