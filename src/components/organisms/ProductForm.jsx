@@ -4,7 +4,7 @@ import FormField from '../molecules/FormField';
 import Button from '../atoms/Button';
 import '../../styles/organisms/ProductForm.css';
 
-function ProductForm({ product, setProduct, handleSubmit, submitting = false }) {
+function ProductForm({ product, setProduct, handleSubmit, submitting = false, sitios = [] }) {
   const [vistaPrevia, setVistaPrevia] = useState(product.image || '');
 
   useEffect(() => {
@@ -83,6 +83,30 @@ function ProductForm({ product, setProduct, handleSubmit, submitting = false }) 
         onChange={handleChange}
         required
       />
+
+      <Form.Group className="mb-3">
+        <Form.Label>Sitio de contención</Form.Label>
+        <Form.Select
+          name="siteId"
+          value={product.siteId ?? ''}
+          onChange={handleChange}
+        >
+          <option value="">Sin sitio asignado</option>
+          {sitios.map((sitio) => {
+            const seleccionado = String(product.siteId ?? '') === String(sitio.id);
+
+            return (
+              <option
+                key={sitio.id}
+                value={sitio.id}
+                disabled={sitio.capacidadRestante <= 0 && !seleccionado}
+              >
+                {`${sitio.nombre} - Capacidad restante: ${sitio.capacidadRestante} de ${sitio.capacidad}`}
+              </option>
+            );
+          })}
+        </Form.Select>
+      </Form.Group>
 
       <Form.Group className="mb-3">
         <Form.Label>Imagen del SCP</Form.Label>

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Container, Modal, Row } from 'react-bootstrap';
+import { Alert, Container, Form, Modal, Row } from 'react-bootstrap';
 import ProductCard from '../components/organisms/ProductCard';
 import Button from '../components/atoms/Button';
 import ProductForm from '../components/organisms/ProductForm';
@@ -10,6 +10,7 @@ import {
   crearProducto,
   eliminarProducto as eliminarProductoApi,
   obtenerProductos,
+  obtenerSitios,
   subirImagen
 } from '../utils/productUtils';
 import { agregarAlCarrito } from '../utils/shopUtils';
@@ -22,11 +23,16 @@ const PRODUCTO_VACIO = {
   price: '',
   stock: '',
   image: '',
-  imageFile: null
+  imageFile: null,
+  siteId: ''
 };
 
 function mensajeDeError(error) {
   return error instanceof Error ? error.message : 'Ocurrió un error inesperado.';
+}
+
+function claveCategoria(categoria) {
+  return (categoria || '').trim().toLowerCase();
 }
 
 function Products() {
@@ -35,11 +41,29 @@ function Products() {
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
   const [aviso, setAviso] = useState('');
+  const [sitios, setSitios] = useState([]);
+  const [categoriaFiltro, setCategoriaFiltro] = useState('');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [productoEditando, setProductoEditando] = useState(null);
   const [nuevoProducto, setNuevoProducto] = useState({ ...PRODUCTO_VACIO });
 
   const rol = sessionStorage.getItem('rol');
+
+  const categorias = Array.from(
+    new Map(
+      listaProductos
+        .filter((product) => claveCategoria(product.category))
+        .map((product) => [claveCategoria(product.category), product.category.trim()])
+    ).entries()
+  ).sort((a, b) => a[1].localeCompare(b[1]));
+
+  const filtroActivo = categorias.some(([clave]) => clave === categoriaFiltro)
+    ? categoriaFiltro
+    : '';
+
+  const productosFiltrados = filtroActivo
+    ? listaProductos.filter((product) => claveCategoria(product.category) === filtroActivo)
+    : listaProductos;
 
   useEffect(() => {
     let activo = true;
@@ -59,6 +83,12 @@ function Products() {
       activo = false;
     };
   }, []);
+
+  const recargarSitios = () => {
+    obtenerSitios()
+      .then((datos) => setSitios(Array.isArray(datos) ? datos : []))
+      .catch(() => setSitios([]));
+  };
 
   const cerrarFormulario = () => {
     setMostrarFormulario(false);
@@ -202,6 +232,8 @@ function Products() {
   const editarProducto = (product) => {
     if (rol !== 'admin') return;
 
+    recargarSitios();
+
     setNuevoProducto({
       name: product.name,
       description: product.description,
@@ -209,7 +241,8 @@ function Products() {
       price: product.price,
       stock: product.stock,
       image: product.image,
-      imageFile: null
+      imageFile: null,
+      siteId: product.siteId ?? ''
     });
 
     setProductoEditando(product.id);
@@ -218,6 +251,8 @@ function Products() {
 
   const agregarProducto = () => {
     if (rol !== 'admin') return;
+
+    recargarSitios();
 
     setNuevoProducto({ ...PRODUCTO_VACIO });
     setProductoEditando(null);
@@ -240,11 +275,30 @@ function Products() {
         <Button onClick={agregarProducto}>+ Agregar SCP</Button>
       )}
 
+      {!cargando && categorias.length > 0 && (
+        <Form.Group className="my-3" style={{ maxWidth: '20rem' }}>
+          <Form.Label htmlFor="filtro-categoria">Categoría</Form.Label>
+          <Form.Select
+            id="filtro-categoria"
+            aria-label="Filtrar por categoría"
+            value={filtroActivo}
+            onChange={(e) => setCategoriaFiltro(e.target.value)}
+          >
+            <option value="">Todas las categorías</option>
+            {categorias.map(([clave, etiqueta]) => (
+              <option key={clave} value={clave}>
+                {etiqueta}
+              </option>
+            ))}
+          </Form.Select>
+        </Form.Group>
+      )}
+
       {cargando ? (
         <p role="status">Cargando SCP...</p>
       ) : (
         <Row>
-          {listaProductos.map((product) => (
+          {productosFiltrados.map((product) => (
             <ProductCard
               key={product.id}
               product={product}
@@ -279,6 +333,7 @@ function Products() {
             setProduct={setNuevoProducto}
             handleSubmit={handleSubmit}
             submitting={guardando}
+            sitios={sitios}
           />
         </Modal.Body>
       </Modal>
