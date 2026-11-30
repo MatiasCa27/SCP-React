@@ -12,6 +12,7 @@ import {
   obtenerProductos,
   subirImagen
 } from '../utils/productUtils';
+import { agregarAlCarrito } from '../utils/shopUtils';
 import '../styles/organisms/ProductModal.css';
 
 const PRODUCTO_VACIO = {
@@ -33,6 +34,7 @@ function Products() {
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState('');
+  const [aviso, setAviso] = useState('');
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const [productoEditando, setProductoEditando] = useState(null);
   const [nuevoProducto, setNuevoProducto] = useState({ ...PRODUCTO_VACIO });
@@ -166,6 +168,20 @@ function Products() {
     }
   };
 
+  const handleAgregarAlCarrito = (producto) => {
+    if (rol !== 'usuario') return;
+
+    const resultado = agregarAlCarrito(producto);
+
+    if (resultado.agregado) {
+      setError('');
+      setAviso(`${producto.name} se añadió al carrito.`);
+    } else {
+      setAviso('');
+      setError(`No hay más unidades de ${producto.name} disponibles para añadir.`);
+    }
+  };
+
   const eliminarProducto = async (id) => {
     if (rol !== 'admin') return;
     if (!window.confirm('¿Estás seguro de eliminar este SCP?')) return;
@@ -214,6 +230,12 @@ function Products() {
 
       {error && <Alert variant="danger" role="alert">{error}</Alert>}
 
+      {aviso && (
+        <Alert variant="success" role="status" dismissible onClose={() => setAviso('')}>
+          {aviso}
+        </Alert>
+      )}
+
       {rol === 'admin' && (
         <Button onClick={agregarProducto}>+ Agregar SCP</Button>
       )}
@@ -230,6 +252,7 @@ function Products() {
               eliminarProducto={eliminarProducto}
               editarProducto={editarProducto}
               comprarProducto={handleComprarProducto}
+              agregarAlCarrito={handleAgregarAlCarrito}
             />
           ))}
 

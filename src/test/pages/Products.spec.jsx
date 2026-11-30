@@ -110,8 +110,8 @@ describe('Products Page', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Comprar' }));
 
     expect(await screen.findByText('Stock disponible: 4')).toBeTruthy();
-    expect(fetchSpy.calls.mostRecent().args[1].method).toBe('PATCH');
-    expect(JSON.parse(fetchSpy.calls.mostRecent().args[1].body)).toEqual({ cantidad: -1 });
+    expect(fetchSpy.calls.mostRecent().args[1].method).toBe('POST');
+    expect(fetchSpy.calls.mostRecent().args[0]).toContain('/api/v1/scps/21/comprar?cantidad=1');
     expect(window.alert).toHaveBeenCalledWith('Producto comprado exitosamente');
   });
 });

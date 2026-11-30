@@ -128,10 +128,11 @@ export async function actualizarStock(id, cantidad) {
   return mapearScp(scp);
 }
 
-export async function comprarProducto(id) {
-  const scp = await request(`/${encodeURIComponent(id)}/comprar`, {
-    method: 'POST'
-  });
+export async function comprarProducto(id, cantidad = 1) {
+  const scp = await request(
+    `/${encodeURIComponent(id)}/comprar?cantidad=${encodeURIComponent(cantidad)}`,
+    { method: 'POST' }
+  );
   return mapearScp(scp);
 }
 

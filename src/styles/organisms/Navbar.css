@@ -76,3 +76,28 @@
     padding: 4px 8px;
   }
 }
+
+.scp-navbar .scp-cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 20px;
+  margin-right: 12px;
+}
+
+.scp-navbar .scp-cart-link:hover,
+.scp-navbar .scp-cart-link:focus {
+  color: #aaaaaa;
+}
+
+.scp-navbar .scp-cart-badge {
+  font-size: 12px;
+}
+
+@media (min-width: 992px) {
+  .scp-navbar .scp-cart-link {
+    margin-right: 16px;
+  }
+}

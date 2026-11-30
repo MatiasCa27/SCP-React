@@ -6,7 +6,14 @@ import CardBody from '../molecules/CardBody';
 import StockControls from '../molecules/StockControls';
 import '../../styles/organisms/ProductCard.css';
 
-function ProductCard({ product, cambiarStock, eliminarProducto, editarProducto, comprarProducto }) {
+function ProductCard({
+  product,
+  cambiarStock,
+  eliminarProducto,
+  editarProducto,
+  comprarProducto,
+  agregarAlCarrito
+}) {
   const navigate = useNavigate();
   const rol = sessionStorage.getItem('rol');
 
@@ -24,17 +31,25 @@ function ProductCard({ product, cambiarStock, eliminarProducto, editarProducto, 
         <Button variant="primary" onClick={() => navigate(`/products/${product.id}`)}>
           Ver detalles
         </Button>
-
         {rol === 'usuario' && (
-          <Button
-            variant="success"
-            disabled={product.stock <= 0}
-            onClick={() => comprarProducto(product.id)}
-          >
-            {product.stock > 0 ? 'Comprar' : 'Agotado'}
-          </Button>
+          <>
+            <Button
+              variant="success"
+              disabled={product.stock <= 0}
+              onClick={() => comprarProducto(product.id)}
+            >
+              {product.stock > 0 ? 'Comprar' : 'Agotado'}
+            </Button>
+            <Button
+              variant="outline-success"
+              disabled={product.stock <= 0}
+              onClick={() => agregarAlCarrito(product)}
+            >
+              Añadir al carrito
+            </Button>
+          </>
         )}
-
+        
         {rol === 'admin' && (
           <>
             <StockControls

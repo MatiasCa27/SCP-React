@@ -9,6 +9,7 @@ import NotFound from './pages/NotFound';
 import Navbar from './components/organisms/Navbar';
 import Footer from './components/organisms/Footer';
 import ProtectedRoute from './components/routes/ProtectedRoute';
+import Cart from './pages/Cart';
 
 function App() {
   const location = useLocation();
@@ -19,7 +20,8 @@ function App() {
   const mostrarNavbar =
     usuarioAutenticado &&
     (location.pathname.startsWith('/products') ||
-      location.pathname === '/about-us');
+      location.pathname === '/about-us' ||
+      location.pathname === '/cart');
 
   return (
     <div className="scp-app-layout">
@@ -53,6 +55,15 @@ function App() {
             element={
               <ProtectedRoute>
                 <ProductDetail />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/cart"
+            element={
+              <ProtectedRoute roles={['usuario']}>
+                <Cart />
               </ProtectedRoute>
             }
           />
