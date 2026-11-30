@@ -58,29 +58,37 @@ function payloadDeProducto(product) {
 }
 
 export async function subirImagen(archivo) {
-  const token = sessionStorage.getItem('token');
-  const formulario = new FormData();
-
-  formulario.append('imagen', archivo);
-
-  const response = await fetch(`${API_URL}/api/v1/scps/imagenes`, {
-    method: 'POST',
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` })
-    },
-    body: formulario
-  });
-
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new ApiError(
-      detail || `No se pudo subir la imagen. HTTP ${response.status}`,
-      response.status
-    );
+  if (!archivo) {
+    throw new Error('No se seleccionó ninguna imagen');
   }
 
-  const datos = await response.json();
-  return datos.url;
+  const apiKey = import.meta.env.VITE_IMGBB_API_KEY;
+  if (!apiKey) {
+    throw new Error('Falta VITE_IMGBB_API_KEY');
+  }
+
+  const formData = new FormData();
+  formData.append('image', archivo);
+
+  const respuesta = await fetch(
+    `https://api.imgbb.com/1/upload?key=${apiKey}`,
+    {
+      method: 'POST',
+      body: formData
+    }
+  );
+
+  const datos = await respuesta.json();
+
+  if (!respuesta.ok || !datos?.data?.url) {
+    const msg =
+      datos?.error?.message ||
+      datos?.status_txt ||
+      'No se pudo subir la imagen a ImgBB';
+    throw new Error(msg);
+  }
+
+  return datos.data.url;
 }
 
 export async function obtenerProductos() {
