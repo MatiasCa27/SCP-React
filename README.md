@@ -4,7 +4,7 @@ This template provides a minimal setup to get React working in Vite with HMR and
 
 ## Conectar con SCP-backend
 
-El catálogo usa la API REST de [SCP-backend](https://github.com/Molotov-1/SCP-backend), bajo `/api/v1/scps`.
+El catálogo usa la API REST de [SCP-backend](https://github.com/Molotov-1/SCP-backend), bajo `/api/v2/scps`.
 En desarrollo, si no se configura otra URL, React usa `http://localhost:8080`.
 
 Para apuntar a otra instancia, crea `.env.local` en la raíz:
@@ -13,7 +13,7 @@ Para apuntar a otra instancia, crea `.env.local` en la raíz:
 VITE_API_URL=http://localhost:8080
 ```
 
-En producción, configura `VITE_API_URL` como variable de entorno del despliegue (por ejemplo, en Vercel) con la URL pública del backend, sin `/api/v1/scps` al final.
+En producción, configura `VITE_API_URL` como variable de entorno del despliegue (por ejemplo, en Vercel) con la URL pública del backend, sin `/api/v2/scps` al final.
 
 El backend debe estar iniciado y configurado con PostgreSQL (`DB_URL`, `DB_USERNAME` y `DB_PASSWORD`). Sus endpoints de catálogo permiten listar, consultar, crear, editar, eliminar y actualizar el stock. Los productos deben incluir nombre, descripción, categoría, precio y stock; las imágenes se resuelven desde React por ID.
 

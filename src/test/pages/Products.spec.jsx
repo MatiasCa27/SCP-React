@@ -42,7 +42,18 @@ describe('Products Page', () => {
   it('carga el catálogo desde la API y permite crear un SCP', async () => {
     sessionStorage.setItem('usuario', 'admin');
     sessionStorage.setItem('rol', 'admin');
-    fetchSpy.and.returnValues(respuesta([]), respuesta(scp, 201));
+    
+    fetchSpy.and.callFake((url, options = {}) => {
+      if (url.includes('/api/v2/sitios-contencion')) {
+        return respuesta([]);
+      }
+
+      if (options.method === 'POST') {
+        return respuesta(scp, 201);
+      }
+
+      return respuesta([]);
+    });
 
     mostrarProductos();
     await screen.findByText('No hay SCP para mostrar.');
@@ -67,7 +78,7 @@ describe('Products Page', () => {
 
     expect(await screen.findByText('SCP-Prueba')).toBeTruthy();
     const [url, options] = fetchSpy.calls.mostRecent().args;
-    expect(url).toContain('/api/v1/scps');
+    expect(url).toContain('/api/v2/scps');
     expect(options.method).toBe('POST');
     expect(JSON.parse(options.body)).toEqual({
       nombre: 'SCP-Prueba',
@@ -95,7 +106,7 @@ describe('Products Page', () => {
 
     expect(await screen.findByText(actualizado.nombre)).toBeTruthy();
     expect(fetchSpy.calls.mostRecent().args[1].method).toBe('PUT');
-    expect(fetchSpy.calls.mostRecent().args[0]).toContain('/api/v1/scps/21');
+    expect(fetchSpy.calls.mostRecent().args[0]).toContain('/api/v2/scps/21');
   });
 
   it('actualiza el stock del servidor al comprar un SCP', async () => {
@@ -111,7 +122,7 @@ describe('Products Page', () => {
 
     expect(await screen.findByText('Stock disponible: 4')).toBeTruthy();
     expect(fetchSpy.calls.mostRecent().args[1].method).toBe('POST');
-    expect(fetchSpy.calls.mostRecent().args[0]).toContain('/api/v1/scps/21/comprar?cantidad=1');
+    expect(fetchSpy.calls.mostRecent().args[0]).toContain('/api/v2/scps/21/comprar?cantidad=1');
     expect(window.alert).toHaveBeenCalledWith('Producto comprado exitosamente');
   });
 });

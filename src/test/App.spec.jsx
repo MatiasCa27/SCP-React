@@ -45,6 +45,7 @@ describe('App Component', () => {
   it('muestra la Navbar cuando un usuario autenticado entra a Productos', () => {
     sessionStorage.setItem('usuario', 'admin');
     sessionStorage.setItem('rol', 'admin');
+    sessionStorage.setItem('token', 'token-prueba');
 
     const { container } = render(
       <MemoryRouter initialEntries={['/products']}>

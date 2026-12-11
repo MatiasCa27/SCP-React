@@ -45,7 +45,7 @@ describe('ProductDetail Page', () => {
 
     const imagen = screen.getByAltText(scp.nombre);
     expect(imagen.getAttribute('src')).toBe('/images/scp-262.webp');
-    expect(fetchSpy.calls.mostRecent().args[0]).toContain(`/api/v1/scps/${scp.id}`);
+    expect(fetchSpy.calls.mostRecent().args[0]).toContain(`/api/v2/scps/${scp.id}`);
   });
 
   it('muestra un mensaje cuando el SCP no existe', async () => {

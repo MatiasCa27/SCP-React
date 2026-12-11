@@ -18,7 +18,7 @@ function Register() {
     }
 
     try {
-      const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/v1/usuarios`, {
+      const respuesta = await fetch(`${import.meta.env.VITE_API_URL}/api/v2/usuarios`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'

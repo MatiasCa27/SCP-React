@@ -26,7 +26,7 @@ function mapearScp(scp) {
 async function request(path, options = {}) {
   const token = sessionStorage.getItem('token');
 
-  const response = await fetch(`${API_URL}/api/v1/scps${path}`, {
+  const response = await fetch(`${API_URL}/api/v2/scps${path}`, {
     ...options,
     headers: {
       ...options.headers,
@@ -50,7 +50,7 @@ async function request(path, options = {}) {
 async function requestSitios(path = '', options = {}) {
   const token = sessionStorage.getItem('token');
 
-  const response = await fetch(`${API_URL}/api/v1/sitios-contencion${path}`, {
+  const response = await fetch(`${API_URL}/api/v2/sitios-contencion${path}`, {
     ...options,
     headers: {
       ...options.headers,

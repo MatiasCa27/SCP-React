@@ -27,9 +27,19 @@ describe('AuthForm Component', () => {
   });
 
   it('muestra los textos correspondientes al registro', () => {
-    render(<AuthForm {...props} registro />);
-
-    expect(screen.getByPlaceholderText('Ingrese un usuario')).toBeTruthy();
+    render(
+      <AuthForm
+        {...props}
+        nombre="Usuario"
+        correo="usuario@test.com"
+        setNombre={jasmine.createSpy('setNombre')}
+        setCorreo={jasmine.createSpy('setCorreo')}
+        registro
+      />
+    );
+    
+    expect(screen.getByPlaceholderText('Ingrese su nombre')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Ingrese su correo')).toBeTruthy();
     expect(screen.getByPlaceholderText('Ingrese una contraseña')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Registrarse' })).toBeTruthy();
   });
