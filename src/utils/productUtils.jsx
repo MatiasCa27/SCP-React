@@ -71,6 +71,21 @@ async function requestSitios(path = '', options = {}) {
   return response.json();
 }
 
+export function esUrlImagenValida(valor) {
+  const texto = (valor || '').trim();
+
+  if (!texto) return true;
+  if (texto.length > 1000) return false;
+  if (texto.startsWith('/') && !texto.startsWith('//')) return true;
+
+  try {
+    const url = new URL(texto);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
 function payloadDeProducto(product) {
   const sitioId = product.siteId;
 
@@ -80,7 +95,7 @@ function payloadDeProducto(product) {
     categoria: product.category.trim(),
     precio: Number(product.price),
     stock: Number(product.stock),
-    imagen: product.image || null,
+    imagen: (product.image || '').trim() || null,
     ...(sitioId !== '' && sitioId !== null && sitioId !== undefined
       ? { sitio: { id: Number(sitioId) } }
       : {})
@@ -117,7 +132,6 @@ export async function subirImagen(archivo) {
       'No se pudo subir la imagen a ImgBB';
     throw new Error(msg);
   }
-
   return datos.data.url;
 }
 

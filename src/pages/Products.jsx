@@ -9,6 +9,7 @@ import {
   comprarProducto,
   crearProducto,
   eliminarProducto as eliminarProductoApi,
+  esUrlImagenValida,
   obtenerProductos,
   obtenerSitios,
   subirImagen
@@ -91,6 +92,11 @@ function Products() {
       stock < 0
     ) {
       setError('El precio y el stock deben ser números enteros no negativos.');
+      return;
+    }
+
+    if (!nuevoProducto.imageFile && !esUrlImagenValida(nuevoProducto.image)) {
+      setError('El enlace de la imagen debe comenzar con http:// o https:// y tener máximo 1000 caracteres.');
       return;
     }
 

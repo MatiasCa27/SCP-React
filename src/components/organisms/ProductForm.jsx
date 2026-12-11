@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Form, Image } from 'react-bootstrap';
 import FormField from '../molecules/FormField';
+import ImageSourceField from '../molecules/ImageSourceField';
 import Button from '../atoms/Button';
 import '../../styles/organisms/ProductForm.css';
 
 function ProductForm({ product, setProduct, handleSubmit, submitting = false, sitios = [] }) {
   const [vistaPrevia, setVistaPrevia] = useState(product.image || '');
+  const [modoImagen, setModoImagen] = useState('archivo');
 
   useEffect(() => {
     setVistaPrevia(product.image || '');
@@ -16,6 +18,18 @@ function ProductForm({ product, setProduct, handleSubmit, submitting = false, si
       ...product,
       [e.target.name]: e.target.value
     });
+  };
+
+  const cambiarModoImagen = (modo) => {
+    setModoImagen(modo);
+
+    if (modo === 'url') {
+      setProduct({
+        ...product,
+        imageFile: null
+      });
+      setVistaPrevia(product.image || '');
+    }
   };
 
   const handleImagen = (e) => {
@@ -108,14 +122,13 @@ function ProductForm({ product, setProduct, handleSubmit, submitting = false, si
         </Form.Select>
       </Form.Group>
 
-      <Form.Group className="mb-3">
-        <Form.Label>Imagen del SCP</Form.Label>
-        <Form.Control
-          type="file"
-          accept="image/*"
-          onChange={handleImagen}
-        />
-      </Form.Group>
+      <ImageSourceField
+        modo={modoImagen}
+        onModoChange={cambiarModoImagen}
+        url={product.image}
+        onUrlChange={handleChange}
+        onFileChange={handleImagen}
+      />
 
       {vistaPrevia && (
         <div className="mb-3">

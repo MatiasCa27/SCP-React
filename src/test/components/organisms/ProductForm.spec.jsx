@@ -25,7 +25,10 @@ describe('ProductForm Component', () => {
     expect(screen.getByText('Precio')).toBeTruthy();
     expect(screen.getByText('Stock inicial')).toBeTruthy();
 
-    expect(container.querySelectorAll('input').length).toBe(5);
+    expect(screen.getByText('Sitio de contención')).toBeTruthy();
+    expect(screen.getByText('Imagen del SCP')).toBeTruthy();
+    expect(container.querySelector('input[type="file"]')).toBeTruthy();
+    expect(container.querySelector('input[name="image"]')).toBeNull();
     expect(container.querySelector('textarea')).toBeNull();
   });
 
@@ -76,5 +79,50 @@ describe('ProductForm Component', () => {
 
     expect(handleSubmit).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('button', { name: 'Guardar SCP' })).toBeTruthy();
+  });
+
+  it('permite indicar la imagen con un enlace', () => {
+    const setProduct = jasmine.createSpy('setProduct');
+
+    const { container } = render(
+      <ProductForm
+        product={{ ...producto, image: '' }}
+        setProduct={setProduct}
+        handleSubmit={() => {}}
+      />
+    );
+
+    fireEvent.click(screen.getByLabelText('Usar enlace (URL)'));
+
+    expect(setProduct).toHaveBeenCalledWith({ ...producto, image: '', imageFile: null });
+    expect(container.querySelector('input[type="file"]')).toBeNull();
+
+    fireEvent.change(container.querySelector('input[name="image"]'), {
+      target: { value: 'https://ejemplo.com/scp.jpg' }
+    });
+
+    expect(setProduct).toHaveBeenCalledWith({
+      ...producto,
+      image: 'https://ejemplo.com/scp.jpg'
+    });
+  });
+
+  it('lista los sitios de contención con su capacidad restante', () => {
+    const sitios = [
+      { id: 1, nombre: 'Sitio-19', ubicacion: 'Principal', capacidad: 500, capacidadRestante: 120 },
+      { id: 2, nombre: 'Sitio-64', ubicacion: 'Bóveda', capacidad: 50, capacidadRestante: 0 }
+    ];
+
+    render(
+      <ProductForm
+        product={{ ...producto, siteId: '' }}
+        setProduct={() => {}}
+        handleSubmit={() => {}}
+        sitios={sitios}
+      />
+    );
+
+    expect(screen.getByText('Sitio-19 - Capacidad restante: 120 de 500')).toBeTruthy();
+    expect(screen.getByText('Sitio-64 - Capacidad restante: 0 de 50').disabled).toBeTrue();
   });
 });
